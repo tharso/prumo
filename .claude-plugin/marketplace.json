@@ -1,35 +1,18 @@
 {
-  "name": "prumo-marketplace",
+  "name": "prumo",
   "owner": {
-    "name": "Prumo Maintainers"
-  },
-  "metadata": {
-    "description": "Prumo — sistema de organização de vida pessoal com IA"
+    "name": "Tharso Vieira"
   },
   "plugins": [
     {
       "name": "prumo",
-      "source": {
-        "source": "url",
-        "url": "https://github.com/tharso/prumo.git",
-        "ref": "v5"
-      },
-      "description": "Sistema de organização de vida que transforma qualquer agente de IA em interface única para capturar, processar, lembrar e cobrar. Setup conversacional em 10 etapas, onboarding dump-first, briefings diários, coordenação entre agentes via lock, sanitização de estado e governança assistida do CLAUDE.md.",
-      "version": "5.97.0",
+      "source": "./",
+      "description": "Sistema de organização pessoal que garante que nada se perde.",
+      "version": "1.0.0",
       "author": {
-        "name": "Prumo Maintainers"
+        "name": "Tharso Vieira"
       },
-      "license": "MIT",
-      "strict": true,
-      "keywords": [
-        "productivity",
-        "life-organization",
-        "personal-assistant",
-        "gtd",
-        "task-management",
-        "produtividade",
-        "organização"
-      ]
+      "license": "MIT"
     }
   ]
 }

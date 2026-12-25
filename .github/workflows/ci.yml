@@ -1,0 +1,80 @@
+name: CI
+
+# Dieta da #44: a franquia de Actions é da CONTA (repos privados) e o macOS
+# fatura a 10x. Este arquivo viaja junto pro espelho público, onde o CI é
+# gratuito e roda por push do sync na main — por isso o push segue declarado
+# aqui e quem economiza é a condição do job: no repo privado, push se
+# auto-pula e só pull_request (e disparo manual) gastam. Decisão registrada
+# no log de decisões do projeto (2026-08-12, tópico workflow).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    # Push só trabalha fora do repo privado de desenvolvimento (espelho e
+    # forks). PR e disparo manual rodam em qualquer repo.
+    if: github.event_name != 'push' || github.repository != 'tharso/NeoPrumo'
+    strategy:
+      fail-fast: false
+      # Em pull_request, macOS roda só no 3.13 (minuto de macOS desconta a
+      # franquia a 10x; piso 3.10 segue coberto no ubuntu). Push (espelho
+      # público) e disparo manual rodam a matriz completa.
+      matrix: ${{ github.event_name == 'pull_request' && fromJSON('{"include":[{"os":"ubuntu-latest","python":"3.10"},{"os":"ubuntu-latest","python":"3.13"},{"os":"macos-latest","python":"3.13"}]}') || fromJSON('{"os":["ubuntu-latest","macos-latest"],"python":["3.10","3.13"]}') }}
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+        with:
+          # A conferência de versão compara este ponto com origin/main via
+          # merge-base, e merge-base precisa do caminho entre os dois. O clone
+          # raso padrão traz um commit só, e a conferência falhava em todo PR.
+          fetch-depth: 0
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Instalar ferramentas de teste
+        run: python -m pip install pytest pytest-cov
+
+      - name: Buscar histórico da base da versão
+        if: github.repository == 'tharso/NeoPrumo'
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git rev-parse --verify 'origin/main^{commit}'
+
+      - name: Conferir avanço da versão
+        if: github.repository == 'tharso/NeoPrumo'
+        run: python3 ferramentas/catraca_versao.py
+
+      - name: Testar com cobertura mínima de 85%
+        run: python -m pytest nucleo/tests -v
+
+      - name: Verificar orçamento de palavras das skills
+        run: python3 ferramentas/catraca_skills.py verificar
+
+      - name: Impedir módulos maiores que 300 linhas
+        shell: bash
+        run: |
+          if [ ! -d nucleo/prumo ]; then
+            echo "O diretório nucleo/prumo está ausente."
+            exit 1
+          fi
+          ultrapassou=0
+          while IFS= read -r arquivo; do
+            linhas=$(wc -l < "$arquivo")
+            if [ "$linhas" -gt 300 ]; then
+              echo "$arquivo tem $linhas linhas (máximo: 300)."
+              ultrapassou=1
+            fi
+          done < <(find nucleo/prumo ferramentas -type f -name '*.py' -print)
+          exit "$ultrapassou"

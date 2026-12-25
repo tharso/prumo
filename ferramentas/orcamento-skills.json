@@ -1,0 +1,17 @@
+{
+  "skills": {
+    "acervo": 309,
+    "assunto": 493,
+    "briefing": 142,
+    "captura": 341,
+    "despacho": 520,
+    "fim": 505,
+    "menu": 246,
+    "pauta": 359,
+    "sessao": 437,
+    "sessao/extensoes/fechar-o-dia": 105,
+    "sessao/extensoes/pilha-grande": 99,
+    "sessao/extensoes/primeira-sessao-do-dia": 1048,
+    "sessao/extensoes/ressurgimento": 459
+  }
+}

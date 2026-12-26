@@ -28,9 +28,9 @@ codex plugin marketplace add tharso/prumo
 codex plugin add prumo@prumo
 ```
 
-O plugin ativa um hook de abertura que injeta o estado do workspace em toda sessão dos hosts onde estiver habilitado. A injeção inclui as contagens da Inbox e da Pauta e as manchetes do regime “à vista”.
+Quando o workspace ativo está em condições de uso, o hook de abertura do plugin só injeta o estado em sessões abertas na pasta do workspace ou em uma subpasta. Em outras pastas, não injeta nada. A injeção inclui as contagens da Inbox e da Pauta e as manchetes do regime “à vista”.
 
-No Codex, hooks de plugin exigem confiança concedida na primeira sessão interativa de terminal (`Hooks need review`); em execução não interativa, hook não confiado é pulado em silêncio.
+No Codex, hooks de plugin exigem confiança concedida na primeira sessão interativa de terminal (`Hooks need review`); em execução não interativa, hook não confiado é pulado em silêncio. Confiar o hook não leva o estado do workspace para outras pastas.
 
 No Claude Code, marketplaces de terceiros vêm com atualização automática desligada. Depois de instalar, abra `/plugin`, entre em **Marketplaces**, selecione `prumo` e ligue o auto-update.
 

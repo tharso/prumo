@@ -34,7 +34,9 @@ def _migrar(executar_cli, *args):
     return resposta.returncode, dados
 
 
-def test_migracao_por_ponteiro_preserva_bytes_e_permite_operar(tmp_path, executar_cli):
+def test_migracao_por_ponteiro_preserva_bytes_e_permite_operar(
+    tmp_path, executar_cli, monkeypatch,
+):
     raiz, identidade = _origem(tmp_path)
     bytes_identidade = identidade.read_bytes()
     antigo = _ponteiro("neoprumo", raiz)
@@ -50,7 +52,9 @@ def test_migracao_por_ponteiro_preserva_bytes_e_permite_operar(tmp_path, executa
     assert str(antigo) in dados["mensagem"] and str(trava.parent) in dados["mensagem"]
     assert not identidade.exists()
     assert (raiz / ".prumo/workspace.json").read_bytes() == bytes_identidade
-    assert "Inbox" in executar_cli("sonda", "--hook").stdout
+    with monkeypatch.context() as contexto:
+        contexto.chdir(raiz)
+        assert "Inbox" in executar_cli("sonda", "--hook").stdout
     assert executar_cli("captura", "nota").returncode == 0
     assert executar_cli("pauta", "Conferir migração", "concluir").returncode == 0
     assert executar_cli("doctor", "--reparar").returncode == 0
@@ -176,6 +180,10 @@ def test_sonda_prioriza_ponteiros_antes_da_pasta_da_sessao(
         (raiz / ".neoprumo").rename(raiz / ".prumo")
     monkeypatch.chdir(tmp_path / "neutra" if ramo in {"padrao", "antigo_migrado"} else sessao)
     antes = _arvore(tmp_path)
+    if ramo == "novo":
+        resposta = executar_cli("sonda", "--hook")
+        assert (resposta.returncode, resposta.stdout, resposta.stderr) == (0, "", "")
+        monkeypatch.chdir(tmp_path / "novo")
     resposta = executar_cli("sonda", "--hook")
     texto = json.loads(resposta.stdout)["hookSpecificOutput"]["additionalContext"]
     assert {

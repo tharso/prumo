@@ -1,5 +1,7 @@
 import json
+import os
 import sys
+from pathlib import Path
 
 from . import __version__
 from .__main__ import envelope_do_hook
@@ -34,6 +36,16 @@ def sondar(usar_hook=False):
                     + guia["mensagem"]
                 )
             else:
+                try:
+                    pasta_da_sessao = Path.cwd()
+                    em_casa = any(
+                        os.path.samefile(pasta, efetivo)
+                        for pasta in (pasta_da_sessao, *pasta_da_sessao.parents)
+                    )
+                except OSError:
+                    return 0
+                if not em_casa:
+                    return 0
                 resumo = resumir(efetivo)
                 linha = "\n".join([linha, *linhas_humanas(resumo)])
         except Exception:

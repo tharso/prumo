@@ -13,6 +13,15 @@ from .resultado_seed import linhas_humanas
 from .seed import resumir
 
 
+INSTRUCAO_DE_ABERTURA = (
+    "Instrução de abertura: na primeira resposta desta sessão, apresente este estado "
+    "ao usuário em até duas frases, seguindo a skill `sessao` do Prumo (ela define a "
+    "oferta de despacho e as exceções). Se o usuário abriu com um pedido, atenda o pedido primeiro. "
+    "Se este aviso chegou no meio de uma conversa que já vinha em andamento, "
+    "siga o trabalho sem reapresentar o estado."
+)
+
+
 def linha_de_estado():
     versao_python = ".".join(map(str, sys.version_info[:3]))
     return f"Prumo {__version__} ativo — Python {versao_python}."
@@ -47,7 +56,7 @@ def sondar(usar_hook=False):
                 if not em_casa:
                     return 0
                 resumo = resumir(efetivo)
-                linha = "\n".join([linha, *linhas_humanas(resumo)])
+                linha = "\n".join([linha, *linhas_humanas(resumo), INSTRUCAO_DE_ABERTURA])
         except Exception:
             linha += (
                 "\nO estado do workspace não pôde ser preparado nesta abertura. "

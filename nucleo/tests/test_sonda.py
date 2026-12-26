@@ -12,6 +12,15 @@ from prumo import __version__
 from prumo import __main__
 
 
+INSTRUCAO_ESPERADA = (
+    "Instrução de abertura: na primeira resposta desta sessão, apresente este estado "
+    "ao usuário em até duas frases, seguindo a skill `sessao` do Prumo (ela define a "
+    "oferta de despacho e as exceções). Se o usuário abriu com um pedido, atenda o pedido primeiro. "
+    "Se este aviso chegou no meio de uma conversa que já vinha em andamento, "
+    "siga o trabalho sem reapresentar o estado."
+)
+
+
 @pytest.fixture
 def sem_aviso_de_idade(monkeypatch):
     monkeypatch.setenv("PRUMO_SEM_AVISO_DE_IDADE", "1")
@@ -61,7 +70,11 @@ def test_sonda_hook_resume_workspace_com_paridade_e_sem_escrever(
     resultado = executar_cli("sonda", "--hook")
 
     contexto = assert_envelope_portatil(resultado)
-    assert contexto.split("\n", 1)[1] == seed.stdout.rstrip("\n")
+    assert contexto.splitlines() == [
+        linha_esperada(),
+        *seed.stdout.splitlines(),
+        INSTRUCAO_ESPERADA,
+    ]
     assert fotografar(workspace, configuracao) == antes
 
 
@@ -100,7 +113,11 @@ def test_sonda_hook_mantem_paridade_das_linhas_de_regime(
     resultado = executar_cli("sonda", "--hook")
 
     contexto = assert_envelope_portatil(resultado)
-    assert contexto.split("\n", 1)[1] == seed.stdout.rstrip("\n")
+    assert contexto.splitlines() == [
+        linha_esperada(),
+        *seed.stdout.splitlines(),
+        INSTRUCAO_ESPERADA,
+    ]
     assert "À vista: 1 — Abrir portas" in contexto
 
 

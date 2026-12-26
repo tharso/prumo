@@ -39,7 +39,7 @@ def test_quatro_lugares_declaram_a_mesma_versao_semver_estrita():
     assert re.fullmatch(
         r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", __version__
     )
-    assert __version__ == "1.1.0"
+    assert __version__ == "1.1.1"
 
 
 def test_pacote_declara_data_da_versao_em_formato_iso():

@@ -30,7 +30,10 @@ def _montar_mensagem(idade):
         f"Esta versão está em uso há {idade} dias; vale conferir se saiu uma nova. "
         "No Claude: `claude plugin update prumo@prumo`. "
         "No Codex: `codex plugin marketplace upgrade prumo` e depois "
-        "`codex plugin add prumo@prumo`."
+        "`codex plugin add prumo@prumo`. "
+        "Depois de atualizar no Codex, abra `codex` no terminal e confie o hook "
+        "de novo (`Hooks need review`); sem isso o Prumo não entra na abertura "
+        "das sessões de lá."
     )
 
 

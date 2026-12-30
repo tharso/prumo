@@ -263,7 +263,10 @@ def test_sonda_hook_acrescenta_so_uma_linha_de_lembrete_aos_sete_dias(
         "Esta versão está em uso há 7 dias; vale conferir se saiu uma nova. "
         "No Claude: `claude plugin update prumo@prumo`. "
         "No Codex: `codex plugin marketplace upgrade prumo` e depois "
-        "`codex plugin add prumo@prumo`.",
+        "`codex plugin add prumo@prumo`. "
+        "Depois de atualizar no Codex, abra `codex` no terminal e confie o hook "
+        "de novo (`Hooks need review`); sem isso o Prumo não entra na abertura "
+        "das sessões de lá.",
     ]
 
 

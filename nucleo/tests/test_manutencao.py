@@ -65,6 +65,23 @@ def test_variavel_nao_vazia_silencia_e_vazia_mantem_ativo(monkeypatch):
     ) is not None
 
 
+def test_lembrete_de_oito_dias_tem_texto_exato_em_uma_linha():
+    aviso = aviso_de_manutencao(
+        hoje=date(2026, 9, 1), data_versao="2026-08-24", ambiente={}
+    )
+
+    assert "\n" not in aviso
+    assert aviso == (
+        "Esta versão está em uso há 8 dias; vale conferir se saiu uma nova. "
+        "No Claude: `claude plugin update prumo@prumo`. "
+        "No Codex: `codex plugin marketplace upgrade prumo` e depois "
+        "`codex plugin add prumo@prumo`. "
+        "Depois de atualizar no Codex, abra `codex` no terminal e confie o hook "
+        "de novo (`Hooks need review`); sem isso o Prumo não entra na abertura "
+        "das sessões de lá."
+    )
+
+
 def test_texto_declara_so_manutencao_e_repete_os_comandos_do_onboarding():
     # Data fixa como nos irmãos: o texto é o contrato, não a idade do pacote.
     aviso = aviso_de_manutencao(
@@ -83,6 +100,40 @@ def test_texto_declara_so_manutencao_e_repete_os_comandos_do_onboarding():
     for comando in comandos:
         assert comando in aviso
         assert comando in readme
+    for marco in ("Hooks need review", "confie o hook de novo"):
+        assert marco in aviso
+        assert marco in readme
+
+
+def test_readme_explica_confianca_inicial_e_apos_atualizacao_do_codex():
+    readme = (RAIZ_PROJETO / "README.md").read_text(encoding="utf-8")
+    paragrafos = readme.split("\n\n")
+
+    assert (
+        "No Codex, hooks de plugin exigem confiança concedida na primeira sessão "
+        "interativa de terminal (`Hooks need review`); em execução não interativa, "
+        "hook não confiado é pulado em silêncio. Confiar o hook não leva o estado "
+        "do workspace para outras pastas."
+    ) not in readme
+    assert (
+        "No Codex, hooks de plugin só rodam depois de receber confiança. O pedido "
+        "aparece ao abrir `codex` no terminal (`Hooks need review`): na primeira "
+        "vez e de novo depois de atualizar o plugin. Sem a confiança, o Prumo "
+        "não entra na abertura das sessões e nada na conversa avisa — nem no app "
+        "do Codex, nem em execução não interativa, onde o hook aparece como "
+        "pulado ou `Failed`. Quem usa o app do Codex também concede a confiança "
+        "pelo terminal. Confiar o hook não leva o estado do workspace para outras "
+        "pastas."
+    ) in paragrafos
+    assert (
+        "```sh\n"
+        "codex plugin marketplace upgrade prumo\n"
+        "codex plugin add prumo@prumo\n"
+        "```\n\n"
+        "Depois de atualizar no Codex, abra `codex` no terminal e confie o hook "
+        "de novo quando aparecer `Hooks need review`. Até lá, o Prumo fica fora "
+        "da abertura das sessões do Codex.\n\n"
+    ) in readme
 
 
 @pytest.mark.parametrize(

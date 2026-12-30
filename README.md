@@ -30,7 +30,7 @@ codex plugin add prumo@prumo
 
 Quando o workspace ativo está em condições de uso, o hook de abertura do plugin só injeta o estado em sessões abertas na pasta do workspace ou em uma subpasta. Em outras pastas, não injeta nada. A injeção inclui as contagens da Inbox e da Pauta e as manchetes do regime “à vista”. Ela fecha com uma instrução para o agente apresentar esse estado na primeira resposta.
 
-No Codex, hooks de plugin exigem confiança concedida na primeira sessão interativa de terminal (`Hooks need review`); em execução não interativa, hook não confiado é pulado em silêncio. Confiar o hook não leva o estado do workspace para outras pastas.
+No Codex, hooks de plugin só rodam depois de receber confiança. O pedido aparece ao abrir `codex` no terminal (`Hooks need review`): na primeira vez e de novo depois de atualizar o plugin. Sem a confiança, o Prumo não entra na abertura das sessões e nada na conversa avisa — nem no app do Codex, nem em execução não interativa, onde o hook aparece como pulado ou `Failed`. Quem usa o app do Codex também concede a confiança pelo terminal. Confiar o hook não leva o estado do workspace para outras pastas.
 
 No Claude Code, marketplaces de terceiros vêm com atualização automática desligada. Depois de instalar, abra `/plugin`, entre em **Marketplaces**, selecione `prumo` e ligue o auto-update.
 
@@ -98,6 +98,8 @@ No Codex, são dois passos — atualizar o catálogo e reinstalar o plugin:
 codex plugin marketplace upgrade prumo
 codex plugin add prumo@prumo
 ```
+
+Depois de atualizar no Codex, abra `codex` no terminal e confie o hook de novo quando aparecer `Hooks need review`. Até lá, o Prumo fica fora da abertura das sessões do Codex.
 
 ## Os gestos
 
